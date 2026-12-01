@@ -4,15 +4,16 @@ function formatDate(iso) {
   return parts[2] + "." + parts[1] + "." + parts[0];
 }
 
-// Считает, сколько дней осталось до дедлайна
+// Считает дни до дедлайна. Если даты нет, возвращает null
 function daysLeft(iso) {
+  if (!iso) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const deadline = new Date(iso + "T00:00:00");
   return Math.round((deadline - today) / 86400000);
 }
 
-// Делает текст с правильным окончанием: 1 день, 2 дня, 5 дней
+// Текст с правильным окончанием: 1 день, 2 дня, 5 дней
 function daysText(n) {
   if (n === 0) return "Сегодня последний день!";
   const last = n % 10;
@@ -24,31 +25,34 @@ function daysText(n) {
   return "Осталось " + n + " дней";
 }
 
+// Показываем возможность, если даты нет или дедлайн ещё не прошёл
+function isOpen(item) {
+  const n = daysLeft(item.deadline);
+  return n === null || n >= 0;
+}
+
 const container = document.getElementById("opportunities-list");
 const filtersBox = document.getElementById("filters");
 
-// Выбранный фильтр. "Все" значит показывать всё
 let currentType = "Все";
 
-// Рисует карточки с учётом выбранного фильтра
 function render() {
   container.innerHTML = "";
 
-  // Оставляем только те, у кого дедлайн ещё не прошёл
-  let list = opportunities.filter(function (item) {
-    return daysLeft(item.deadline) >= 0;
-  });
+  let list = opportunities.filter(isOpen);
 
-  // Применяем фильтр по типу
   if (currentType !== "Все") {
     list = list.filter(function (item) {
       return item.type === currentType;
     });
   }
 
-  // Сортируем: сначала те, у кого дедлайн ближе
+  // Сначала записи с датой (ближайшие выше), потом без даты
   list.sort(function (a, b) {
-    return a.deadline.localeCompare(b.deadline);
+    if (a.deadline && b.deadline) return a.deadline.localeCompare(b.deadline);
+    if (a.deadline) return -1;
+    if (b.deadline) return 1;
+    return 0;
   });
 
   if (list.length === 0) {
@@ -58,21 +62,44 @@ function render() {
 
   list.forEach(function (item) {
     const n = daysLeft(item.deadline);
-    const urgent = n <= 7 ? " urgent" : "";
     const card = document.createElement("div");
     card.className = "card";
+
+    // Блок с дедлайном: с датой или с пояснением
+    let deadlineHtml = "";
+    if (n !== null) {
+      const urgent = n <= 7 ? " urgent" : "";
+      deadlineHtml =
+        '<p class="deadline">Дедлайн: ' + formatDate(item.deadline) + "</p>" +
+        '<p class="days-left' + urgent + '">' + daysText(n) + "</p>";
+    } else {
+      deadlineHtml =
+        '<p class="deadline">' + (item.deadlineNote || "Дата не объявлена") + "</p>";
+    }
+
+    // Строка с деталями: страна, формат, финансирование
+    const meta = [];
+    if (item.country) meta.push(item.country);
+    if (item.format) meta.push(item.format);
+    if (item.funding) meta.push("Финансирование: " + item.funding);
+    const metaHtml = '<p class="meta">' + meta.join(" · ") + "</p>";
+
+    const eligibilityHtml = item.eligibility
+      ? '<p class="meta">Кому подходит: ' + item.eligibility + "</p>"
+      : "";
+
     card.innerHTML =
       '<span class="tag">' + item.type + "</span>" +
       "<h2>" + item.title + "</h2>" +
-      '<p class="deadline">Дедлайн: ' + formatDate(item.deadline) + "</p>" +
-      '<p class="days-left' + urgent + '">' + daysText(n) + "</p>" +
+      deadlineHtml +
+      metaHtml +
+      eligibilityHtml +
       "<p>" + item.description + "</p>" +
-      '<a href="' + item.link + '">Перейти на официальную страницу</a>';
+      '<a href="' + item.link + '" target="_blank">Перейти на официальную страницу</a>';
     container.appendChild(card);
   });
 }
 
-// Рисует кнопки фильтров. Типы берутся из data.js сами
 function renderFilters() {
   const types = ["Все"];
   opportunities.forEach(function (item) {

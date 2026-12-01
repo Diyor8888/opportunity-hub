@@ -71,3 +71,9 @@ h1 {
   color: #c62828;
   font-weight: bold;
 }
+
+.meta {
+  color: #555;
+  font-size: 14px;
+  margin: 4px 0;
+}
