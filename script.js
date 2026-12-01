@@ -65,7 +65,6 @@ function render() {
     const card = document.createElement("div");
     card.className = "card";
 
-    // Блок с дедлайном: с датой или с пояснением
     let deadlineHtml = "";
     if (n !== null) {
       const urgent = n <= 7 ? " urgent" : "";
@@ -77,7 +76,6 @@ function render() {
         '<p class="deadline">' + (item.deadlineNote || "Дата не объявлена") + "</p>";
     }
 
-    // Строка с деталями: страна, формат, финансирование
     const meta = [];
     if (item.country) meta.push(item.country);
     if (item.format) meta.push(item.format);
@@ -90,12 +88,13 @@ function render() {
 
     card.innerHTML =
       '<span class="tag">' + item.type + "</span>" +
-      "<h2>" + item.title + "</h2>" +
+      '<h2><a href="opportunity.html?id=' + item.id + '">' + item.title + "</a></h2>" +
       deadlineHtml +
       metaHtml +
       eligibilityHtml +
       "<p>" + item.description + "</p>" +
-      '<a href="' + item.link + '" target="_blank">Перейти на официальную страницу</a>';
+      '<a href="opportunity.html?id=' + item.id + '">Подробнее →</a> &nbsp;·&nbsp; ' +
+      '<a href="' + item.link + '" target="_blank">Официальная страница</a>';
     container.appendChild(card);
   });
 }
