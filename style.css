@@ -37,3 +37,37 @@ h1 {
 .deadline {
   font-weight: bold;
 }
+
+.filters {
+  margin-bottom: 16px;
+}
+
+#filters {
+  margin-bottom: 16px;
+}
+
+.filter-btn {
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 16px;
+  padding: 6px 14px;
+  margin: 0 6px 6px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: #1a56c4;
+  color: white;
+  border-color: #1a56c4;
+}
+
+.days-left {
+  color: #555;
+  margin: 4px 0 8px 0;
+}
+
+.days-left.urgent {
+  color: #c62828;
+  font-weight: bold;
+}
