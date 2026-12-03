@@ -18,3 +18,5 @@
 - Платный сервер не покупаем
 - Возможности с прошедшим дедлайном скрываются автоматически
 - Формат записи: id, title, type, country, format, funding, eligibility, deadline, deadlineNote, description, link (шаблон лежит в начале data.js)
+
+День 8 из 28
