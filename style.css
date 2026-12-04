@@ -208,3 +208,25 @@ h1 {
   padding: 6px 10px;
   cursor: pointer;
 }
+
+.auth-message.ok {
+  color: #2e7d32;
+}
+
+.resend-btn {
+  display: none;
+  background: white;
+  color: #1a56c4;
+  border: 1px solid #1a56c4;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 15px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.resend-btn:disabled {
+  color: #888;
+  border-color: #ccc;
+  cursor: default;
+}
