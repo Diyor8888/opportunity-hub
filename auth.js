@@ -25,6 +25,7 @@ async function renderNav() {
     const email = document.createElement("span");
     email.className = "nav-email";
     email.textContent = user.email;
+
     const btn = document.createElement("button");
     btn.className = "filter-btn";
     btn.textContent = "Выйти";
