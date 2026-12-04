@@ -73,3 +73,12 @@ form.addEventListener("submit", async function (event) {
 
   window.location.href = "index.html";
 });
+
+// Кнопка «Показать / Скрыть» для пароля
+const togglePasswordBtn = document.getElementById("toggle-password");
+
+togglePasswordBtn.addEventListener("click", function () {
+  const isHidden = passwordInput.type === "password";
+  passwordInput.type = isHidden ? "text" : "password";
+  togglePasswordBtn.textContent = isHidden ? "Скрыть" : "Показать";
+});

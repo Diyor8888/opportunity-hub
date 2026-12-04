@@ -187,3 +187,24 @@ h1 {
   color: #c62828;
   min-height: 20px;
 }
+
+.password-box {
+  position: relative;
+}
+
+.password-box input {
+  padding-right: 90px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #1a56c4;
+  font-size: 14px;
+  padding: 6px 10px;
+  cursor: pointer;
+}

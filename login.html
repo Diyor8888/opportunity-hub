@@ -16,7 +16,10 @@
     <input type="email" id="email" autocomplete="email" required>
 
     <label for="password">Пароль (не меньше 6 символов)</label>
-    <input type="password" id="password" autocomplete="current-password" required>
+    <div class="password-box">
+      <input type="password" id="password" autocomplete="current-password" required>
+      <button type="button" id="toggle-password" class="toggle-password">Показать</button>
+    </div>
 
     <button type="submit" id="submit-btn" class="button-btn">Войти</button>
     <p id="message" class="auth-message"></p>
