@@ -34,6 +34,8 @@ function isOpen(item) {
 const container = document.getElementById("opportunities-list");
 const filtersBox = document.getElementById("filters");
 
+// Сюда загрузятся записи из базы
+let opportunities = [];
 let currentType = "Все";
 
 function render() {
@@ -119,5 +121,18 @@ function renderFilters() {
   });
 }
 
-renderFilters();
-render();
+// Загружаем данные из базы и рисуем страницу
+async function init() {
+  container.innerHTML = "<p>Загрузка...</p>";
+  try {
+    opportunities = await loadOpportunities();
+  } catch (error) {
+    console.error(error);
+    container.innerHTML = "<p>Не удалось загрузить данные. Обнови страницу или зайди позже.</p>";
+    return;
+  }
+  renderFilters();
+  render();
+}
+
+init();

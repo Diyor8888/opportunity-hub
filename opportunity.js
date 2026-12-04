@@ -26,20 +26,13 @@ function daysText(n) {
   return "Осталось " + n + " дней";
 }
 
+const box = document.getElementById("details");
+
 // Из адреса страницы берём номер: opportunity.html?id=2 даст 2
 const params = new URLSearchParams(window.location.search);
 const id = Number(params.get("id"));
 
-// Ищем в списке запись с таким id
-const item = opportunities.find(function (o) {
-  return o.id === id;
-});
-
-const box = document.getElementById("details");
-
-if (!item) {
-  box.innerHTML = "<h1>Возможность не найдена</h1><p>Возможно, ссылка устарела.</p>";
-} else {
+function showItem(item) {
   document.title = item.title + " | Opportunity Hub";
 
   const n = daysLeft(item.deadline);
@@ -69,3 +62,30 @@ if (!item) {
     '<a class="button" href="' + item.link + '" target="_blank">Перейти на официальную страницу</a>' +
     '<p class="meta">Перед подачей проверь дедлайн и условия на официальной странице.</p>';
 }
+
+// Загружаем данные из базы и ищем нужную запись
+async function init() {
+  box.innerHTML = "<p>Загрузка...</p>";
+
+  let opportunities;
+  try {
+    opportunities = await loadOpportunities();
+  } catch (error) {
+    console.error(error);
+    box.innerHTML = "<p>Не удалось загрузить данные. Обнови страницу или зайди позже.</p>";
+    return;
+  }
+
+  const item = opportunities.find(function (o) {
+    return o.id === id;
+  });
+
+  if (!item) {
+    box.innerHTML = "<h1>Возможность не найдена</h1><p>Возможно, ссылка устарела.</p>";
+    return;
+  }
+
+  showItem(item);
+}
+
+init();
