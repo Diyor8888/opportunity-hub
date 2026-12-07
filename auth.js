@@ -13,7 +13,7 @@ async function signOut() {
   window.location.href = "index.html";
 }
 
-// Рисует вверху страницы кнопку «Войти» или почту и «Выйти»
+// Рисует вверху страницы меню: «Войти» или «Профиль», почта и «Выйти»
 async function renderNav() {
   const nav = document.getElementById("nav");
   if (!nav) return;
@@ -22,6 +22,11 @@ async function renderNav() {
   nav.innerHTML = "";
 
   if (user) {
+    const profileLink = document.createElement("a");
+    profileLink.className = "nav-link";
+    profileLink.href = "profile.html";
+    profileLink.textContent = "Профиль";
+
     const email = document.createElement("span");
     email.className = "nav-email";
     email.textContent = user.email;
@@ -31,6 +36,7 @@ async function renderNav() {
     btn.textContent = "Выйти";
     btn.onclick = signOut;
 
+    nav.appendChild(profileLink);
     nav.appendChild(email);
     nav.appendChild(btn);
   } else {

@@ -230,3 +230,68 @@ h1 {
   border-color: #ccc;
   cursor: default;
 }
+
+.nav-link {
+  margin-right: 12px;
+}
+
+.profile-box {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+  max-width: 560px;
+}
+
+.profile-box .field-label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 14px;
+  color: #555;
+}
+
+.profile-box input[type="text"],
+.profile-box select,
+.profile-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+  font-family: inherit;
+  background: white;
+}
+
+.check-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ccc;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 15px;
+  cursor: pointer;
+  background: white;
+}
+
+.check-item input {
+  margin: 0;
+}
+
+.check-wide {
+  margin-top: 16px;
+  border-radius: 8px;
+}
+
+.field-hint {
+  color: #777;
+  font-size: 13px;
+  margin: 4px 0 0;
+}
