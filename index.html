@@ -9,18 +9,23 @@
 </head>
 <body>
   <div class="top-bar">
-    <span></span>
+    <select id="lang-select">
+      <option value="ru">Русский</option>
+      <option value="uz">O'zbekcha</option>
+      <option value="en">English</option>
+    </select>
     <button id="theme-toggle" class="theme-btn" type="button">🌙 Тёмная</button>
   </div>
 
-  <h1>Opportunity Hub</h1>
-  <p>Хакатоны, летние школы и гранты для студентов Узбекистана.</p>
+  <h1 data-i18n="title">Opportunity Hub</h1>
+  <p data-i18n="subtitle">Хакатоны, летние школы и гранты для студентов Узбекистана.</p>
 
-  <h2>Ближайшие возможности</h2>
+  <h2 data-i18n="upcoming">Ближайшие возможности</h2>
 
   <div id="filters"></div>
   <div id="opportunities-list"></div>
 
+  <script src="i18n.js"></script>
   <script src="config.js"></script>
   <script src="api.js"></script>
   <script src="script.js"></script>

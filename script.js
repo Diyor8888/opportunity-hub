@@ -13,9 +13,15 @@ function daysLeft(iso) {
   return Math.round((deadline - today) / 86400000);
 }
 
-// Текст с правильным окончанием: 1 день, 2 дня, 5 дней
+// Текст "осталось N дней" на текущем языке
 function daysText(n) {
-  if (n === 0) return "Сегодня последний день!";
+  if (n === 0) return t("today_last");
+  const lang = getLang();
+
+  if (lang === "uz") return n + " kun qoldi";
+
+  if (lang === "en") return n === 1 ? "1 day left" : n + " days left";
+
   const last = n % 10;
   const lastTwo = n % 100;
   if (last === 1 && lastTwo !== 11) return "Остался " + n + " день";
@@ -36,14 +42,15 @@ const filtersBox = document.getElementById("filters");
 
 // Сюда загрузятся записи из базы
 let opportunities = [];
-let currentType = "Все";
+// "all" - внутреннее значение для кнопки "Все", не зависит от языка
+let currentType = "all";
 
 function render() {
   container.innerHTML = "";
 
   let list = opportunities.filter(isOpen);
 
-  if (currentType !== "Все") {
+  if (currentType !== "all") {
     list = list.filter(function (item) {
       return item.type === currentType;
     });
@@ -58,7 +65,7 @@ function render() {
   });
 
   if (list.length === 0) {
-    container.innerHTML = "<p>Пока ничего нет.</p>";
+    container.innerHTML = "<p>" + t("nothing") + "</p>";
     return;
   }
 
@@ -71,38 +78,38 @@ function render() {
     if (n !== null) {
       const urgent = n <= 7 ? " urgent" : "";
       deadlineHtml =
-        '<p class="deadline">Дедлайн: ' + formatDate(item.deadline) + "</p>" +
+        '<p class="deadline">' + t("deadline") + ": " + formatDate(item.deadline) + "</p>" +
         '<p class="days-left' + urgent + '">' + daysText(n) + "</p>";
     } else {
       deadlineHtml =
-        '<p class="deadline">' + (item.deadlineNote || "Дата не объявлена") + "</p>";
+        '<p class="deadline">' + (pick(item, "deadlineNote") || t("date_unknown")) + "</p>";
     }
 
     const meta = [];
-    if (item.country) meta.push(item.country);
-    if (item.format) meta.push(item.format);
-    if (item.funding) meta.push("Финансирование: " + item.funding);
+    if (item.country) meta.push(t(item.country));
+    if (item.format) meta.push(t(item.format));
+    if (item.funding) meta.push(t("funding") + ": " + t(item.funding));
     const metaHtml = '<p class="meta">' + meta.join(" · ") + "</p>";
 
     const eligibilityHtml = item.eligibility
-      ? '<p class="meta">Кому подходит: ' + item.eligibility + "</p>"
+      ? '<p class="meta">' + t("eligibility") + ": " + pick(item, "eligibility") + "</p>"
       : "";
 
     card.innerHTML =
-      '<span class="tag">' + item.type + "</span>" +
+      '<span class="tag">' + t(item.type) + "</span>" +
       '<h2><a href="opportunity.html?id=' + item.id + '">' + item.title + "</a></h2>" +
       deadlineHtml +
       metaHtml +
       eligibilityHtml +
-      "<p>" + item.description + "</p>" +
-      '<a href="opportunity.html?id=' + item.id + '">Подробнее →</a> &nbsp;·&nbsp; ' +
-      '<a href="' + item.link + '" target="_blank">Официальная страница</a>';
+      "<p>" + pick(item, "description") + "</p>" +
+      '<a href="opportunity.html?id=' + item.id + '">' + t("more") + "</a> &nbsp;·&nbsp; " +
+      '<a href="' + item.link + '" target="_blank">' + t("official") + "</a>";
     container.appendChild(card);
   });
 }
 
 function renderFilters() {
-  const types = ["Все"];
+  const types = ["all"];
   opportunities.forEach(function (item) {
     if (!types.includes(item.type)) types.push(item.type);
   });
@@ -111,7 +118,7 @@ function renderFilters() {
   types.forEach(function (type) {
     const btn = document.createElement("button");
     btn.className = "filter-btn" + (type === currentType ? " active" : "");
-    btn.textContent = type;
+    btn.textContent = t(type);
     btn.onclick = function () {
       currentType = type;
       renderFilters();
@@ -121,14 +128,20 @@ function renderFilters() {
   });
 }
 
+// При смене языка рисуем фильтры и карточки заново
+document.addEventListener("languagechange", function () {
+  renderFilters();
+  render();
+});
+
 // Загружаем данные из базы и рисуем страницу
 async function init() {
-  container.innerHTML = "<p>Загрузка...</p>";
+  container.innerHTML = "<p>" + t("loading") + "</p>";
   try {
     opportunities = await loadOpportunities();
   } catch (error) {
     console.error(error);
-    container.innerHTML = "<p>Не удалось загрузить данные. Обнови страницу или зайди позже.</p>";
+    container.innerHTML = "<p>" + t("load_error") + "</p>";
     return;
   }
   renderFilters();
