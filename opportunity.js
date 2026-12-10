@@ -13,10 +13,16 @@ function daysLeft(iso) {
   return Math.round((deadline - today) / 86400000);
 }
 
-// Текст с правильным окончанием: 1 день, 2 дня, 5 дней
+// Текст "осталось N дней" на текущем языке
 function daysText(n) {
-  if (n < 0) return "Срок подачи прошёл";
-  if (n === 0) return "Сегодня последний день!";
+  if (n < 0) return t("expired");
+  if (n === 0) return t("today_last");
+  const lang = getLang();
+
+  if (lang === "uz") return n + " kun qoldi";
+
+  if (lang === "en") return n === 1 ? "1 day left" : n + " days left";
+
   const last = n % 10;
   const lastTwo = n % 100;
   if (last === 1 && lastTwo !== 11) return "Остался " + n + " день";
@@ -32,6 +38,9 @@ const box = document.getElementById("details");
 const params = new URLSearchParams(window.location.search);
 const id = Number(params.get("id"));
 
+// Запись, которая сейчас показана (нужна, чтобы перерисовать при смене языка)
+let currentItem = null;
+
 function showItem(item) {
   document.title = item.title + " | Opportunity Hub";
 
@@ -40,39 +49,46 @@ function showItem(item) {
   if (n !== null) {
     const urgent = n >= 0 && n <= 7 ? " urgent" : "";
     deadlineHtml =
-      '<p class="deadline">Дедлайн: ' + formatDate(item.deadline) + "</p>" +
+      '<p class="deadline">' + t("deadline") + ": " + formatDate(item.deadline) + "</p>" +
       '<p class="days-left' + urgent + '">' + daysText(n) + "</p>";
   } else {
     deadlineHtml =
-      '<p class="deadline">' + (item.deadlineNote || "Дата не объявлена") + "</p>";
+      '<p class="deadline">' + (pick(item, "deadlineNote") || t("date_unknown")) + "</p>";
   }
 
+  const notSpecified = t("not_specified");
+
   box.innerHTML =
-    '<span class="tag">' + item.type + "</span>" +
+    '<span class="tag">' + t(item.type) + "</span>" +
     "<h1>" + item.title + "</h1>" +
     deadlineHtml +
     '<table class="details-table">' +
-      "<tr><td>Страна</td><td>" + (item.country || "Не указано") + "</td></tr>" +
-      "<tr><td>Формат</td><td>" + (item.format || "Не указано") + "</td></tr>" +
-      "<tr><td>Финансирование</td><td>" + (item.funding || "Не указано") + "</td></tr>" +
-      "<tr><td>Кому подходит</td><td>" + (item.eligibility || "Не указано") + "</td></tr>" +
+      "<tr><td>" + t("country") + "</td><td>" + (item.country ? t(item.country) : notSpecified) + "</td></tr>" +
+      "<tr><td>" + t("format") + "</td><td>" + (item.format ? t(item.format) : notSpecified) + "</td></tr>" +
+      "<tr><td>" + t("funding") + "</td><td>" + (item.funding ? t(item.funding) : notSpecified) + "</td></tr>" +
+      "<tr><td>" + t("eligibility") + "</td><td>" + (pick(item, "eligibility") || notSpecified) + "</td></tr>" +
     "</table>" +
-    "<h2>Описание</h2>" +
-    "<p>" + item.description + "</p>" +
-    '<a class="button" href="' + item.link + '" target="_blank">Перейти на официальную страницу</a>' +
-    '<p class="meta">Перед подачей проверь дедлайн и условия на официальной странице.</p>';
+    "<h2>" + t("description_h") + "</h2>" +
+    "<p>" + pick(item, "description") + "</p>" +
+    '<a class="button" href="' + item.link + '" target="_blank">' + t("go_official") + "</a>" +
+    '<p class="meta">' + t("check_note") + "</p>";
 }
+
+// При смене языка перерисовываем страницу
+document.addEventListener("languagechange", function () {
+  if (currentItem) showItem(currentItem);
+});
 
 // Загружаем данные из базы и ищем нужную запись
 async function init() {
-  box.innerHTML = "<p>Загрузка...</p>";
+  box.innerHTML = "<p>" + t("loading") + "</p>";
 
   let opportunities;
   try {
     opportunities = await loadOpportunities();
   } catch (error) {
     console.error(error);
-    box.innerHTML = "<p>Не удалось загрузить данные. Обнови страницу или зайди позже.</p>";
+    box.innerHTML = "<p>" + t("load_error") + "</p>";
     return;
   }
 
@@ -81,10 +97,11 @@ async function init() {
   });
 
   if (!item) {
-    box.innerHTML = "<h1>Возможность не найдена</h1><p>Возможно, ссылка устарела.</p>";
+    box.innerHTML = "<h1>" + t("not_found") + "</h1><p>" + t("not_found_hint") + "</p>";
     return;
   }
 
+  currentItem = item;
   showItem(item);
 }
 

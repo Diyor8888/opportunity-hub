@@ -25,12 +25,12 @@
     } catch (e) {}
   }
 
-  // Применяет тему и подписывает кнопку
+  // Применяет тему. Солнце и луну рисует CSS (theme-button.css)
   function applyTheme(theme) {
     root.setAttribute("data-theme", theme);
     const btn = document.getElementById("theme-toggle");
     if (btn) {
-      btn.textContent = theme === "dark" ? "☀️ Светлая" : "🌙 Тёмная";
+      btn.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
     }
   }
 

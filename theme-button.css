@@ -1,0 +1,77 @@
+.theme-switch {
+  position: relative;
+  width: 54px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border: 1.5px solid var(--text);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.2s;
+}
+
+.theme-switch:hover {
+  opacity: 0.75;
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* Подвижная часть со значком, без заливки */
+.theme-switch .knob {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-switch .knob svg {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  transition: opacity 0.25s ease, transform 0.35s ease;
+}
+
+/* Светлая тема: солнце слева */
+.theme-switch .icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-switch .icon-moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+/* Тёмная тема: луна справа */
+:root[data-theme="dark"] .theme-switch .knob {
+  transform: translateX(24px);
+}
+
+:root[data-theme="dark"] .theme-switch .icon-sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
+:root[data-theme="dark"] .theme-switch .icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch .knob,
+  .theme-switch .knob svg {
+    transition: none;
+  }
+}
