@@ -42,8 +42,9 @@ const filtersBox = document.getElementById("filters");
 
 // Сюда загрузятся записи из базы
 let opportunities = [];
-// "all" - внутреннее значение для кнопки "Все", не зависит от языка
+// "all" - внутреннее значение для "Все", не зависит от языка
 let currentType = "all";
+let currentCountry = "all";
 
 function render() {
   container.innerHTML = "";
@@ -53,6 +54,12 @@ function render() {
   if (currentType !== "all") {
     list = list.filter(function (item) {
       return item.type === currentType;
+    });
+  }
+
+  if (currentCountry !== "all") {
+    list = list.filter(function (item) {
+      return item.country === currentCountry;
     });
   }
 
@@ -108,6 +115,13 @@ function render() {
   });
 }
 
+// Порядок стран в списке: сначала Узбекистан, потом Международный, дальше по алфавиту
+function countryRank(country) {
+  if (country === "Узбекистан") return 0;
+  if (country === "Международный") return 1;
+  return 2;
+}
+
 function renderFilters() {
   const types = ["all"];
   opportunities.forEach(function (item) {
@@ -115,6 +129,8 @@ function renderFilters() {
   });
 
   filtersBox.innerHTML = "";
+
+  // Кнопки типов
   types.forEach(function (type) {
     const btn = document.createElement("button");
     btn.className = "filter-btn" + (type === currentType ? " active" : "");
@@ -126,6 +142,45 @@ function renderFilters() {
     };
     filtersBox.appendChild(btn);
   });
+
+  // Список стран (только те, где есть открытые возможности)
+  const countries = [];
+  opportunities.filter(isOpen).forEach(function (item) {
+    if (item.country && !countries.includes(item.country)) countries.push(item.country);
+  });
+
+  countries.sort(function (a, b) {
+    const diff = countryRank(a) - countryRank(b);
+    if (diff !== 0) return diff;
+    return t(a).localeCompare(t(b));
+  });
+
+  if (currentCountry !== "all" && !countries.includes(currentCountry)) {
+    currentCountry = "all";
+  }
+
+  const select = document.createElement("select");
+  select.id = "country-select";
+  select.setAttribute("aria-label", t("country"));
+
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = t("country_all");
+  select.appendChild(allOption);
+
+  countries.forEach(function (country) {
+    const option = document.createElement("option");
+    option.value = country;
+    option.textContent = t(country);
+    select.appendChild(option);
+  });
+
+  select.value = currentCountry;
+  select.onchange = function () {
+    currentCountry = select.value;
+    render();
+  };
+  filtersBox.appendChild(select);
 }
 
 // При смене языка рисуем фильтры и карточки заново
